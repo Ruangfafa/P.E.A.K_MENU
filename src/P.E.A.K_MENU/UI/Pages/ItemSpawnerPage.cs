@@ -296,7 +296,7 @@ internal sealed class ItemSpawnerPage :
         }
     }
 
-    private static string DrawItemSearchBar(Rect row, string text, MenuStyles styles)
+    internal static string DrawItemSearchBar(Rect row, string text, MenuStyles styles)
     {
         const float labelWidth = 40f;
         const float clearWidth = 64f;
@@ -430,11 +430,16 @@ internal sealed class ItemSpawnerPage :
         GUI.Label(
             labelRect,
             new GUIContent(entry.DisplayName, entry.PrefabName),
-            styles.Label
+            new GUIStyle(styles.Label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                contentOffset = Vector2.zero,
+                padding = new RectOffset(0, 0, 0, 0)
+            }
         );
     }
 
-    private static void DrawItemIcon(
+    internal static void DrawItemIcon(
         ItemSpawnEntry entry,
         Rect iconRect,
         MenuStyles styles)

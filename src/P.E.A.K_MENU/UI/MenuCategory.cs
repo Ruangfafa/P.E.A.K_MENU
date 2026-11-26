@@ -8,5 +8,6 @@ internal enum MenuCategory
     Status,
     BlowDart,
     Kick,
+    HeldSize,
     Settings
 }

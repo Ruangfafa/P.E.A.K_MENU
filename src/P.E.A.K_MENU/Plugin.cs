@@ -1,4 +1,4 @@
-﻿using BepInEx;
+using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using P.E.A.K_MENU.Features.Flight;
@@ -49,6 +49,8 @@ public partial class Plugin :
         );
 
         MenuSettings.Initialize(Config);
+        UI.Pages.HeldSizePage.Initialize(Config);
+        DartAim.Initialize(Config);
         FeatureInputSettings.Initialize(Config);
         
         MenuIcons.Initialize();
@@ -161,6 +163,8 @@ public partial class Plugin :
 
     private void LateUpdate()
     {
+        DartAim.Update();
+        UI.Pages.HeldSizePage.Update();
         TeleportSelector.LateUpdate();
         _menuWindow.LateUpdate();
         _changelogOverlay.LateUpdate();
@@ -169,6 +173,8 @@ public partial class Plugin :
 
     private void OnDisable()
     {
+        DartAim.Cancel();
+        UI.Pages.HeldSizePage.Restore();
         TeleportSelector.Close();
         UI.Pages.KickPage.HideLockName();
         _changelogOverlay

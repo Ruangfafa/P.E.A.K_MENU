@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using P.E.A.K_MENU.Constants;
 using P.E.A.K_MENU.UI.Pages;
 using P.E.A.K_MENU.Features.Teleport;
@@ -66,6 +66,7 @@ internal sealed class PeakMenuWindow
         _pages =
             new Dictionary<MenuCategory, IMenuPage>
             {
+                { MenuCategory.HeldSize, new HeldSizePage() },
                 { MenuCategory.Kick, new KickPage() },
                 {
                     MenuCategory.ItemSpawner,
@@ -442,6 +443,7 @@ internal sealed class PeakMenuWindow
             "吹箭"
         );
         
+        DrawCategoryButton(MenuCategory.HeldSize, "手持大小");
         DrawCategoryButton(MenuCategory.Kick, "踹人");
         GUILayout.FlexibleSpace();
 
@@ -585,6 +587,7 @@ internal sealed class PeakMenuWindow
             MenuCategory.Status =>
                 MenuIcons.Status,
 
+            MenuCategory.HeldSize => MenuIcons.ItemResize,
             MenuCategory.Kick => MenuIcons.Kick,
             MenuCategory.BlowDart =>
                 MenuIcons.BlowDart,

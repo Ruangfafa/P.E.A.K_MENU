@@ -31,6 +31,7 @@ internal sealed class BlowDartPage :
         BlowDartService service =
             BlowDartRuntime.Service;
 
+        DartAim.Enabled.Value = GUILayout.Toggle(DartAim.Enabled.Value, "瞄准模式", styles.Toggle);
         EnsureInputsInitialized(service);
         _shortcut.CaptureEvent();
 

@@ -12,15 +12,16 @@ internal static class TeleportNetwork
     internal static bool HostSupportsTeleport => PhotonNetwork.InRoom && PhotonNetwork.MasterClient != null && PhotonNetwork.MasterClient.CustomProperties[Key] is bool;
     internal static bool Free => PhotonNetwork.MasterClient != null && PhotonNetwork.MasterClient.CustomProperties[Key] is bool value && value;
     internal static bool CanBring => PhotonNetwork.IsMasterClient || Free;
-    internal static void Initialize() { PhotonNetwork.NetworkingClient.EventReceived += Receive; }
+    internal static void Initialize() { PhotonNetwork.NetworkingClient.EventReceived += Receive; PhotonNetwork.NetworkingClient.EventReceived += KickRecovery.Receive; }
     internal static void Dispose()
     {
-        PhotonNetwork.NetworkingClient.EventReceived -= Receive;
+        PhotonNetwork.NetworkingClient.EventReceived -= Receive; PhotonNetwork.NetworkingClient.EventReceived -= KickRecovery.Receive;
         if (PhotonNetwork.InRoom)
             PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { [ReductionKey] = false, [Key] = null });
     }
     internal static void Update()
     {
+        KickRecovery.Update();
         if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient && !(PhotonNetwork.LocalPlayer.CustomProperties[Key] is bool)) SetFree(true);
         if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient && !HostSupportsReduction)
             PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { [ReductionKey] = true });

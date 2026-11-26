@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,6 +14,7 @@ internal static class MenuIcons
         string,
         Texture2D> Icons = new();
 
+    internal static Texture2D? ItemResize => Get("item_resize");
     internal static Texture2D? Kick => Get("kick");
 
     internal static Texture2D? Item =>
@@ -53,6 +54,7 @@ internal static class MenuIcons
         );
 
         Load(assembly, "kick", "kick.png");
+        Load(assembly, "item_resize", "item_resize.png");
         Load(
             assembly,
             "item",

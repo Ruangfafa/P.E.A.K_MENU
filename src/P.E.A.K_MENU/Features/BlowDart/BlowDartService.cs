@@ -369,7 +369,7 @@ internal sealed class BlowDartService :
         );
     }
 
-    private static void ApplyStatus(
+    internal static void ApplyStatus(
         Character target,
         CharacterAfflictions.STATUSTYPE statusType,
         float amount)

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace P.E.A.K_MENU.UI;
 
@@ -189,6 +189,16 @@ internal sealed class MenuStyles
 
         WindowTitleNormal =
             CreateWindowTitleNormalStyle();
+
+        // Normalize inherited skin offsets and reserve equal space on both sides.
+        foreach (var button in new[] { CategoryButton, CategoryButtonSelected, ActionButton,
+                     ConfirmationButton, ThemeButton, ThemeButtonSelected, Toggle })
+        {
+            button.alignment = TextAnchor.MiddleCenter;
+            button.contentOffset = Vector2.zero;
+            button.padding = new RectOffset(8, 8, 2, 2);
+        }
+
     }
 
     private GUIStyle CreateWindowStyle()

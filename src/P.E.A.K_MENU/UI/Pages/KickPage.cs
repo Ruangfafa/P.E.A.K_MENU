@@ -7,6 +7,9 @@ internal sealed class KickPage : IMenuPage
 {
     private static ConfigEntry<bool> _enabled = null!;
     private static ConfigEntry<float> _force = null!;
+    internal static ConfigEntry<bool> Drowsy = null!;
+    private string _forceText = "";
+    private static readonly float[] Steps = { 0, 50, 100, 150, 200, 300, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000 };
     private static Character? _target;
     private static float _nextKick;
     private static float _pressStarted = -1f;
@@ -24,7 +27,8 @@ internal sealed class KickPage : IMenuPage
     internal static void Initialize(ConfigFile config)
     {
         _enabled = config.Bind("Kick", "Enabled", false, "启用踹人。");
-        _force = config.Bind("Kick", "Force", 100f, new ConfigDescription("踹人力度：100–2000，每100一档；100对应原来的200力度。", new AcceptableValueRange<float>(100f, 2000f)));
+        Drowsy = config.Bind("Kick", "Drowsy", true, "踹中安装模组的玩家时赋予短暂困倦。");
+        _force = config.Bind("Kick", "Force", 100f, new ConfigDescription("踹人力度：0–20000，滑条按预设档位吸附；100对应原来的200力度。", new AcceptableValueRange<float>(0f, 20000f)));
         _force.Value = SnapForce(_force.Value);
         _enabled.SettingChanged += (_, _) =>
         {
@@ -51,8 +55,14 @@ internal sealed class KickPage : IMenuPage
 
         GUILayout.Space(12f);
         GUILayout.Label($"踹人力度：{_force.Value:0}", styles.Label);
-        float nextForce = SnapForce(GUILayout.HorizontalSlider(_force.Value, 100f, 2000f));
-        if (nextForce != _force.Value) _force.Value = nextForce;
+        int index = 0;
+        for (int i = 1; i < Steps.Length; i++) if (Mathf.Abs(Steps[i] - _force.Value) < Mathf.Abs(Steps[index] - _force.Value)) index = i;
+        int next = Mathf.RoundToInt(GUILayout.HorizontalSlider(index, 0, Steps.Length - 1));
+        if (next != index) { _force.Value = Steps[next]; _forceText = _force.Value.ToString(); }
+        if (_forceText == "") _forceText = _force.Value.ToString();
+        _forceText = GUILayout.TextField(_forceText, styles.TextField);
+        if (float.TryParse(_forceText, out float typed) && !float.IsNaN(typed) && !float.IsInfinity(typed)) _force.Value = Mathf.Clamp(typed, 0, 20000);
+        Drowsy.Value = GUILayout.Toggle(Drowsy.Value, "友谊的一踹", styles.Toggle);
         GUILayout.Space(12f);
 
         DrawShortcutRow("踹人（短按 / 长按）", FeatureShortcutAction.Kick, styles);
@@ -75,7 +85,7 @@ internal sealed class KickPage : IMenuPage
     private static float SnapForce(float value)
     {
         if (float.IsNaN(value) || float.IsInfinity(value)) return 100f;
-        return Mathf.Round(Mathf.Clamp(value, 100f, 2000f) / 100f) * 100f;
+        return Mathf.Clamp(value, 0f, 20000f);
     }
 
     private static System.Collections.IEnumerator KickAfterWarp(Character local, CharacterGrabbing grabbing, Character target, bool warped)
@@ -147,6 +157,7 @@ internal sealed class KickPage : IMenuPage
         Vector3 impact = target.Center;
         local.photonView.RPC("RPCA_KickImpact", RpcTarget.All, impact);
         if (target.IsStuck() && target.IsLocal) target.UnStick();
+        P.E.A.K_MENU.Features.Teleport.KickRecovery.Send(target);
         target.Fall(grabbing.kickRagdollTime);
         target.AddForceAtPosition(direction * grabbing.kickForce * (1f + (stamina - 0.1f) * 2f), impact, grabbing.kickRange);
         target.refs.afflictions.SubtractStatus(CharacterAfflictions.STATUSTYPE.Web, 1f);
