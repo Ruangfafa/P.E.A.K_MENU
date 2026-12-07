@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using P.E.A.K_MENU.Features.ItemSpawn;
 using UnityEngine;
+using Photon.Pun;
 namespace P.E.A.K_MENU.UI.Pages;
 internal sealed class HeldSizePage : IMenuPage
 {
@@ -10,8 +11,10 @@ internal sealed class HeldSizePage : IMenuPage
     private static ConfigEntry<string> _selected = null!;
     private static readonly Dictionary<string, ConfigEntry<float>> Sizes = new();
     private static readonly Dictionary<string, ConfigEntry<bool>> Enabled = new();
-    private static Item? _item;
-    private static Vector3 _original;
+    private const string ScaleKey = "peakmenu.heldScale.v1";
+    private static readonly Dictionary<Item, Vector3> Originals = new();
+    private static float _nextPublish;
+
     private bool _adding;
     private string _search = "";
     public string Title => "手持物品大小";
@@ -34,16 +37,51 @@ internal sealed class HeldSizePage : IMenuPage
         if (!Enabled.TryGetValue(name, out var value)) Enabled[name] = value = _config.Bind("HeldSize.Items", name, true, "启用手持缩放");
         return value;
     }
-    internal static void Restore() { if (_item != null) _item.transform.localScale = _original; _item = null; }
+    internal static void Restore()
+    {
+        foreach (var pair in Originals) if (pair.Key != null) pair.Key.transform.localScale = pair.Value;
+        Originals.Clear();
+        if (PhotonNetwork.InRoom) PhotonNetwork.LocalPlayer.SetCustomProperties(new ExitGames.Client.Photon.Hashtable { [ScaleKey] = null });
+        _nextPublish = 0;
+    }
     internal static void Update()
     {
+        var wanted = new Dictionary<Item, float>();
         var local = Character.localCharacter;
         var item = local == null ? null : local.data.currentItem;
-        bool enabled = item != null && Array.Exists(_selected.Value.Split('|'), name => item.name.Replace("(Clone)", "").Trim() == name && Setting(name).Value);
-        if (_item != item || !enabled) Restore();
-        if (!enabled || item == null) return;
-        if (_item == null) { _item = item; _original = item.transform.localScale; }
-        item.transform.localScale = _original * (Size(item.name.Replace("(Clone)", "").Trim()).Value / 100f);
+        string name = item == null ? "" : item.name.Replace("(Clone)", "").Trim();
+        bool enabled = item != null && Array.Exists(_selected.Value.Split('|'), n => n == name && Setting(n).Value);
+        float scale = enabled ? Size(name).Value / 100f : 1f;
+        int viewId = item != null && item.photonView != null ? item.photonView.ViewID : 0;
+        if (enabled && item != null) wanted[item] = scale;
+        if (PhotonNetwork.InRoom && Time.unscaledTime >= _nextPublish)
+        {
+            var previous = PhotonNetwork.LocalPlayer.CustomProperties[ScaleKey] as object[];
+            if (previous == null || previous.Length != 2 || !(previous[0] is int id) || id != viewId || !(previous[1] is float value) || value != scale)
+                PhotonNetwork.LocalPlayer.SetCustomProperties(new ExitGames.Client.Photon.Hashtable { [ScaleKey] = new object[] { viewId, scale } });
+            _nextPublish = Time.unscaledTime + 0.1f;
+        }
+        foreach (var character in Character.AllCharacters)
+        {
+            if (character == null || character.IsLocal || character.photonView == null || character.photonView.Owner == null) continue;
+            var held = character.data.currentItem;
+            if (held == null || held.photonView == null) continue;
+            if (!(character.photonView.Owner.CustomProperties[ScaleKey] is object[] data) || data.Length != 2 ||
+                !(data[0] is int id) || id <= 0 || held.photonView.ViewID != id || !(data[1] is float value) ||
+                float.IsNaN(value) || float.IsInfinity(value) || value < 0 || value > 2) continue;
+            if (value != 1f) wanted[held] = value;
+        }
+        foreach (var previous in new List<Item>(Originals.Keys))
+        {
+            if (previous != null && wanted.ContainsKey(previous)) continue;
+            if (previous != null) previous.transform.localScale = Originals[previous];
+            Originals.Remove(previous!);
+        }
+        foreach (var pair in wanted)
+        {
+            if (!Originals.ContainsKey(pair.Key)) Originals[pair.Key] = pair.Key.transform.localScale;
+            pair.Key.transform.localScale = Originals[pair.Key] * pair.Value;
+        }
     }
     public void Draw(MenuStyles styles)
     {

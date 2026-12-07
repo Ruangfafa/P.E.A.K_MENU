@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace P.E.A.K_MENU.Features.Flight;
 
+[DefaultExecutionOrder(-50)]
 internal sealed class FlightController :
     MonoBehaviour
 {
@@ -58,7 +59,7 @@ internal sealed class FlightController :
         );
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         Character? character =
             _character;
@@ -69,19 +70,21 @@ internal sealed class FlightController :
             return;
         }
 
-        if (!FlightRuntime
+        if (!FlightRuntime.IsInitialized ||
+            !FlightRuntime
                 .Service
                 .ActivelyFlying)
         {
             return;
         }
 
-        /*
-         * 菜单打开时不读取飞行按键。
-         *
-         * 当前仍然不施加任何飞行力，
-         * 角色可能受到少量物理影响。
-         */
+        FlightRuntime.Service.ObserveHoverDrift(
+            ResolveVerticalSpeed(character),
+            IsMovementKeyPressed(),
+            Time.fixedDeltaTime
+        );
+
+        // 菜单打开时继续自动悬停，不读取飞行移动输入。
         if (MenuState.IsOpen)
         {
             ApplyHoverCompensation(
@@ -243,11 +246,8 @@ internal sealed class FlightController :
             flyForce
         );
 
-        /*
-         * 悬停补偿继续沿用 0.3.4 的逐部位施力方式，
-         * 保持现有的 380 校准手感。
-         */
-        ApplyForceToRagdoll(
+        // 悬停补偿也按质量分配，避免轻量四肢产生额外漂移。
+        ApplyMassWeightedForceToRagdoll(
             character,
             Vector3.down *
             hoverDownForce
@@ -267,10 +267,52 @@ internal sealed class FlightController :
                 .Service
                 .HoverDownForce;
 
-        ApplyForceToRagdoll(
+        ApplyMassWeightedForceToRagdoll(
             character,
             hoverForce
         );
+    }
+
+    private static bool IsMovementKeyPressed()
+    {
+        return
+            UnityEngine.Input.GetKey(KeyCode.W) ||
+            UnityEngine.Input.GetKey(KeyCode.A) ||
+            UnityEngine.Input.GetKey(KeyCode.S) ||
+            UnityEngine.Input.GetKey(KeyCode.D) ||
+            UnityEngine.Input.GetKey(KeyCode.Space) ||
+            UnityEngine.Input.GetKey(KeyCode.LeftControl) ||
+            UnityEngine.Input.GetKey(KeyCode.RightControl);
+    }
+
+    private static float ResolveVerticalSpeed(Character character)
+    {
+        if (character.refs?.ragdoll?.partList is null)
+        {
+            return float.NaN;
+        }
+
+        float totalMass = 0f;
+        float verticalMomentum = 0f;
+
+        foreach (var part in character.refs.ragdoll.partList)
+        {
+            Rigidbody? rigidbody = ResolveRigidbody(part);
+
+            if (!IsUsableRigidbody(rigidbody) ||
+                rigidbody!.isKinematic ||
+                !IsFiniteVector(rigidbody.linearVelocity))
+            {
+                continue;
+            }
+
+            totalMass += rigidbody.mass;
+            verticalMomentum += rigidbody.linearVelocity.y * rigidbody.mass;
+        }
+
+        return totalMass > 0f
+            ? verticalMomentum / totalMass
+            : float.NaN;
     }
 
     private static void ApplyForceToRagdoll(
@@ -556,7 +598,7 @@ internal sealed class FlightController :
             character.AddStamina(
                 movement
                     .sprintStaminaUsage *
-                Time.deltaTime
+                Time.fixedDeltaTime
             );
         }
         catch (System.Exception exception)

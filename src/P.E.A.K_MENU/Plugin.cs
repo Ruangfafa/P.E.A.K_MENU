@@ -122,9 +122,16 @@ public partial class Plugin :
 
         _harmony.PatchAll();
 
+        StaminaWatermark.SetEnabled(true);
+
         Log.LogInfo(
             $"Plugin {Name} is loaded!"
         );
+    }
+
+    private void OnEnable()
+    {
+        StaminaWatermark.SetEnabled(true);
     }
 
     private void Update()
@@ -154,6 +161,7 @@ public partial class Plugin :
 
     private void OnGUI()
     {
+        StaminaWatermark.Draw();
         UI.Pages.KickPage.DrawAim();
         TeleportSelector.Draw();
         _menuWindow.Draw();
@@ -173,6 +181,13 @@ public partial class Plugin :
 
     private void OnDisable()
     {
+        StaminaWatermark.SetEnabled(false);
+
+        if (FlightRuntime.IsInitialized)
+        {
+            FlightRuntime.Service.SetEnabled(false);
+        }
+
         DartAim.Cancel();
         UI.Pages.HeldSizePage.Restore();
         TeleportSelector.Close();
@@ -191,6 +206,8 @@ public partial class Plugin :
 
     private void OnDestroy()
     {
+        StaminaWatermark.DisposeAll();
+
         MenuState.IsOpen = false;
         MenuState.IsRebinding = false;
 

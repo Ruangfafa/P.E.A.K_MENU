@@ -7,19 +7,6 @@ namespace P.E.A.K_MENU.UI.Pages;
 internal sealed class FlightPage :
     IMenuPage
 {
-    private static readonly float[]
-        GravityCalibrationSteps =
-        {
-            -9f,
-            -3f,
-            -1f,
-            1f,
-            3f,
-            9f
-        };
-
-    private bool _showGravityCalibration;
-
     private readonly ShortcutRebindControl
         _shortcutRebind = new();
 
@@ -188,13 +175,6 @@ internal sealed class FlightPage :
 
         GUILayout.Space(12f);
 
-        DrawGravityCalibration(
-            service,
-            styles
-        );
-
-        GUILayout.Space(12f);
-
         GUILayout.Label(
             "实际飞行状态",
             styles.Label
@@ -240,6 +220,11 @@ internal sealed class FlightPage :
 
         GUILayout.Label(
             "操作：WASD 按所选方式移动，空格上升，Ctrl 下降，Shift 加速。",
+            styles.MutedLabel
+        );
+
+        GUILayout.Label(
+            "松开移动键后自动校准悬停；实际飞行期间可穿过地形与墙壁。",
             styles.MutedLabel
         );
 
@@ -301,85 +286,6 @@ internal sealed class FlightPage :
         );
 
         GUILayout.EndHorizontal();
-    }
-
-    private void DrawGravityCalibration(
-        FlightService service,
-        MenuStyles styles)
-    {
-        if (GUILayout.Button(
-                _showGravityCalibration
-                    ? "高级校准 ▾"
-                    : "高级校准 ▸",
-                styles.ActionButton,
-                GUILayout.Height(32f)))
-        {
-            _showGravityCalibration =
-                !_showGravityCalibration;
-        }
-
-        if (!_showGravityCalibration)
-        {
-            return;
-        }
-
-        GUILayout.Space(6f);
-
-        GUILayout.Label(
-            $"浮空重力校准：{service.HoverDownForce:0.##}",
-            styles.Label
-        );
-
-        GUILayout.Label(
-            "增加 = 加强向下补偿；角色仍在缓慢上浮时使用。",
-            styles.MutedLabel
-        );
-
-        GUILayout.Label(
-            "减少 = 减弱向下补偿；角色正在缓慢下沉时使用。",
-            styles.MutedLabel
-        );
-
-        GUILayout.Label(
-            "仅可在实际飞行状态下校准；可按不同步长快速微调。",
-            styles.MutedLabel
-        );
-
-        GUILayout.Space(6f);
-        GUILayout.BeginHorizontal();
-
-        GUI.enabled =
-            service.Enabled &&
-            service.ActivelyFlying;
-
-        foreach (float step in
-                 GravityCalibrationSteps)
-        {
-            string label =
-                step > 0f
-                    ? $"+{step:0}"
-                    : $"{step:0}";
-
-            if (GUILayout.Button(
-                    label,
-                    styles.ActionButton,
-                    GUILayout.Height(34f),
-                    GUILayout.ExpandWidth(true)))
-            {
-                service.AdjustHoverDownForce(step);
-            }
-        }
-
-        GUI.enabled = true;
-        GUILayout.EndHorizontal();
-
-        if (GUILayout.Button(
-                $"恢复默认（{FlightService.DefaultHoverDownForce:0.##}）",
-                styles.ActionButton,
-                GUILayout.Height(34f)))
-        {
-            service.ResetHoverDownForce();
-        }
     }
 
     private static string ResolveFlightStatus(

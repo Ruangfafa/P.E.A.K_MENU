@@ -28,15 +28,6 @@ internal sealed class FlightService :
     private const float MaximumFlightSpeed =
         255f;
 
-    internal const float DefaultHoverDownForce =
-        255f;
-
-    private const float MinimumHoverDownForce =
-        0f;
-
-    private const float MaximumHoverDownForce =
-        500f;
-
     /*
      * 两次空格按下之间的最大间隔。
      */
@@ -64,8 +55,11 @@ internal sealed class FlightService :
     private bool _enabled;
     private bool _activelyFlying;
 
-    private readonly ConfigEntry<float>
-        _hoverDownForce;
+    private readonly FlightHoverCalibration
+        _hoverCalibration = new();
+
+    private readonly FlightCollisionOverride
+        _collisionOverride = new();
 
     private readonly ConfigEntry<bool>
         _horizontalWasdMovement;
@@ -104,11 +98,7 @@ internal sealed class FlightService :
         _flightSpeed;
 
     internal float HoverDownForce =>
-        Mathf.Clamp(
-            _hoverDownForce.Value,
-            MinimumHoverDownForce,
-            MaximumHoverDownForce
-        );
+        _hoverCalibration.DownForce;
 
     internal bool HorizontalWasdMovement =>
         _horizontalWasdMovement.Value;
@@ -116,20 +106,6 @@ internal sealed class FlightService :
     internal FlightService(
         ConfigFile config)
     {
-        _hoverDownForce = config.Bind(
-            "Flight",
-            "HoverDownForce",
-            DefaultHoverDownForce,
-            new ConfigDescription(
-                "实际飞行浮空时的向下重力补偿力。" +
-                "增加可抑制自动上浮，减少可缓解自动下沉。",
-                new AcceptableValueRange<float>(
-                    MinimumHoverDownForce,
-                    MaximumHoverDownForce
-                )
-            )
-        );
-
         _horizontalWasdMovement = config.Bind(
             "Flight",
             "HorizontalWasdMovement",
@@ -173,6 +149,11 @@ internal sealed class FlightService :
 
         if (character is null)
         {
+            _activelyFlying = false;
+            _collisionOverride.Restore();
+            _hoverCalibration.Reset();
+            RestoreStatusProtection();
+
             _activeCharacter =
                 null;
 
@@ -189,6 +170,9 @@ internal sealed class FlightService :
                 _activeCharacter,
                 character))
         {
+            _collisionOverride.Restore();
+            _hoverCalibration.Reset();
+
             _activeCharacter =
                 character;
 
@@ -200,6 +184,11 @@ internal sealed class FlightService :
                 $"Flight character changed: " +
                 $"{character.name}."
             );
+        }
+
+        if (_activelyFlying)
+        {
+            _collisionOverride.Maintain(character);
         }
 
         /*
@@ -273,26 +262,16 @@ internal sealed class FlightService :
                 : $"降低飞行速度：{_flightSpeed:0.##}。";
     }
 
-    internal void AdjustHoverDownForce(
-        float direction)
+    internal void ObserveHoverDrift(
+        float verticalSpeed,
+        bool movementKeyPressed,
+        float deltaTime)
     {
-        if (!_enabled ||
-            !_activelyFlying ||
-            Mathf.Approximately(direction, 0f))
-        {
-            return;
-        }
-
-        _hoverDownForce.Value = Mathf.Clamp(
-            HoverDownForce + direction,
-            MinimumHoverDownForce,
-            MaximumHoverDownForce
+        _hoverCalibration.Observe(
+            verticalSpeed,
+            movementKeyPressed,
+            deltaTime
         );
-
-        LastSucceeded = true;
-        LastStatus =
-            $"浮空重力校准已调整为 " +
-            $"{HoverDownForce:0.##}。";
     }
 
     internal void SetHorizontalWasdMovement(
@@ -311,17 +290,6 @@ internal sealed class FlightService :
         LastStatus = horizontal
             ? "WASD 已切换为水平平移。"
             : "WASD 已切换为随视角飞行。";
-    }
-
-    internal void ResetHoverDownForce()
-    {
-        _hoverDownForce.Value =
-            DefaultHoverDownForce;
-
-        LastSucceeded = true;
-        LastStatus =
-            $"浮空重力校准已恢复默认值 " +
-            $"{DefaultHoverDownForce:0.##}。";
     }
 
     internal void ToggleActiveFlight()
@@ -420,6 +388,9 @@ internal sealed class FlightService :
 
         _activelyFlying =
             false;
+
+        _collisionOverride.Restore();
+        _hoverCalibration.Suspend();
 
         _enabled =
             false;
@@ -524,6 +495,9 @@ internal sealed class FlightService :
             _activelyFlying =
                 true;
 
+            _hoverCalibration.Suspend();
+            _collisionOverride.Maintain(character);
+
             TryResetFalling(
                 character
             );
@@ -543,6 +517,9 @@ internal sealed class FlightService :
 
         _activelyFlying =
             false;
+
+        _collisionOverride.Restore();
+        _hoverCalibration.Suspend();
 
         RestoreStatusProtection();
 
