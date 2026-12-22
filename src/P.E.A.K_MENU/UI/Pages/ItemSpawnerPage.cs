@@ -10,6 +10,7 @@ namespace P.E.A.K_MENU.UI.Pages;
 internal sealed class ItemSpawnerPage :
     IMenuPage
 {
+    private bool _favoritesOnly;
     private string _spawnSearch = string.Empty;
     private Vector2 _searchAddedScroll;
     private Vector2 _searchOtherScroll;
@@ -150,7 +151,7 @@ internal sealed class ItemSpawnerPage :
         MenuStyles styles)
     {
         GUILayout.Label(
-            "点击物品后，将通过 PEAK 原生网络流程生成并交给本地玩家。",
+            "左键生成，右键收藏或取消收藏。金色角标表示已收藏。",
             styles.MutedLabel
         );
 
@@ -175,6 +176,18 @@ internal sealed class ItemSpawnerPage :
         GUILayout.Space(8f);
 
         GUILayout.BeginHorizontal();
+        if (GUILayout.Button("常用", _favoritesOnly ? styles.ThemeButton : styles.ThemeButtonSelected,
+                GUILayout.Width(68f), GUILayout.Height(32f)) && _favoritesOnly)
+        {
+            _favoritesOnly = false;
+            _spawnScroll = _searchAddedScroll = _searchOtherScroll = Vector2.zero;
+        }
+        if (GUILayout.Button("收藏", _favoritesOnly ? styles.ThemeButtonSelected : styles.ThemeButton,
+                GUILayout.Width(68f), GUILayout.Height(32f)) && !_favoritesOnly)
+        {
+            _favoritesOnly = true;
+            _spawnScroll = Vector2.zero;
+        }
         GUILayout.FlexibleSpace();
 
         GUILayout.Label(
@@ -232,11 +245,10 @@ internal sealed class ItemSpawnerPage :
 
         GUILayout.Space(6f);
 
-        IReadOnlyList<ItemSpawnEntry>
-            entries =
-                ItemSpawnRuntime
-                    .Catalog
-                    .GetVisibleItems();
+        var catalog = ItemSpawnRuntime.Catalog;
+        IReadOnlyList<ItemSpawnEntry> entries = _favoritesOnly
+            ? catalog.AllItems.Where(item => ItemSpawnConfiguration.IsFavorite(item.PrefabName)).ToArray()
+            : catalog.GetVisibleItems();
 
         Rect spawnSearchRect = GUILayoutUtility.GetRect(1f, ManagementSearchHeight,
             GUILayout.Height(ManagementSearchHeight), GUILayout.ExpandWidth(true));
@@ -244,10 +256,15 @@ internal sealed class ItemSpawnerPage :
         if (search != _spawnSearch)
         {
             _spawnSearch = search;
+            _spawnScroll = Vector2.zero;
             _searchAddedScroll = _searchOtherScroll = Vector2.zero;
         }
         string query = _spawnSearch.Trim();
-        if (query.Length > 0)
+        if (_favoritesOnly && query.Length > 0)
+        {
+            entries = entries.Where(item => MatchesSpawnSearch(item, query)).ToArray();
+        }
+        if (!_favoritesOnly && query.Length > 0)
         {
             var added = entries.Where(item => MatchesSpawnSearch(item, query)).ToArray();
             var other = ItemSpawnRuntime.Catalog.AllItems.Where(item =>
@@ -261,7 +278,12 @@ internal sealed class ItemSpawnerPage :
             using (var scroll = new GUILayout.ScrollViewScope(_spawnScroll, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)))
             {
                 _spawnScroll = scroll.scrollPosition;
-                if (entries.Count == 0) GUILayout.Label("物品数据库尚未准备好，或面板暂无物品。", styles.MutedLabel);
+                if (entries.Count == 0)
+                {
+                    string message = !_favoritesOnly ? "物品数据库尚未准备好，或面板暂无物品。"
+                        : query.Length > 0 ? "没有匹配的收藏物品。" : "暂无可用收藏。右键点击物品即可收藏。";
+                    GUILayout.Label(message, styles.MutedLabel);
+                }
                 else DrawSpawnGrid(entries, styles);
             }
         }
@@ -391,14 +413,15 @@ internal sealed class ItemSpawnerPage :
         ItemSpawnEntry entry,
         MenuStyles styles)
     {
+        // GUI.Button consumes the event. Capture the button before it does so.
+        int button = Event.current.button;
         if (GUI.Button(
                 row,
                 new GUIContent(string.Empty, entry.PrefabName),
                 styles.ActionButton))
         {
-            ItemSpawnRuntime
-                .Spawner
-                .Spawn(entry);
+            if (button == 1) ItemSpawnConfiguration.ToggleFavorite(entry.PrefabName);
+            else if (button == 0) ItemSpawnRuntime.Spawner.Spawn(entry);
         }
 
         Rect iconRect = new(
@@ -437,6 +460,18 @@ internal sealed class ItemSpawnerPage :
                 padding = new RectOffset(0, 0, 0, 0)
             }
         );
+
+        if (Event.current.type == EventType.Repaint && ItemSpawnConfiguration.IsFavorite(entry.PrefabName))
+        {
+            Color previous = GUI.color;
+            try
+            {
+                GUI.color = new Color(1f, 0.79f, 0.22f);
+                GUI.DrawTexture(new Rect(row.x + 5f, row.y + 4f, 13f, 3f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(row.x + 5f, row.y + 4f, 3f, 11f), Texture2D.whiteTexture);
+            }
+            finally { GUI.color = previous; }
+        }
     }
 
     internal static void DrawItemIcon(

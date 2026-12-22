@@ -15,6 +15,21 @@ internal static class ItemSpawnConfiguration
 
     private static ConfigEntry<string>? _visibleItems;
     private static ConfigEntry<int>? _spawnColumns;
+    private static ConfigEntry<string>? _favoriteItems;
+    private static readonly HashSet<string> Favorites = new(StringComparer.OrdinalIgnoreCase);
+
+    internal static bool IsFavorite(string prefabName) => Favorites.Contains(prefabName);
+
+    internal static void ToggleFavorite(string prefabName)
+    {
+        if (_favoriteItems is null || string.IsNullOrEmpty(prefabName)) return;
+
+        if (!Favorites.Add(prefabName)) Favorites.Remove(prefabName);
+        _favoriteItems.Value = string.Join("|", Favorites
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Select(Uri.EscapeDataString));
+        if (!_favoriteItems.ConfigFile.SaveOnConfigSet) _favoriteItems.ConfigFile.Save();
+    }
 
     internal static bool IsInitialized =>
         _spawnColumns is not null;
@@ -40,6 +55,18 @@ internal static class ItemSpawnConfiguration
             "多个名称使用 | 分隔，保存顺序即菜单显示顺序。" +
             "留空时使用默认物品和默认排序。"
         );
+
+        _favoriteItems = config.Bind(
+            "ItemSpawn",
+            "FavoriteItems",
+            string.Empty,
+            "收藏的物品 prefab 名称，使用 URL 编码并以 | 分隔。独立于常用物品列表。"
+        );
+        Favorites.Clear();
+        foreach (string name in _favoriteItems.Value.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            Favorites.Add(Uri.UnescapeDataString(name));
+        }
 
         _spawnColumns = config.Bind(
             "ItemSpawn",
