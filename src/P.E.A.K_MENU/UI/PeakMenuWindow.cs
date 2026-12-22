@@ -43,6 +43,8 @@ internal sealed class PeakMenuWindow
     private Vector2 _resizeStartSize;
 
     private Rect _windowRect;
+    private Vector2 _lastViewport;
+    private float _lastScale;
 
     private MenuCategory _selectedCategory =
         MenuCategory.ItemSpawner;
@@ -124,7 +126,6 @@ internal sealed class PeakMenuWindow
         _cursorController.Release();
 
         ApplyConfiguredWindowSize();
-        EnsureCurrentTheme();
 
         Plugin.Log.LogInfo(
             "P.E.A.K_MENU opened."
@@ -184,7 +185,21 @@ internal sealed class PeakMenuWindow
             return;
         }
 
+        var viewport = new Vector2(MenuViewport.Width, MenuViewport.Height);
+        if (_lastViewport != viewport || _lastScale != MenuViewport.Scale)
+        {
+            // Do not persist a temporary clamp or finish a drag in a new coordinate system.
+            _isDragging = _isResizing = false;
+            _lastViewport = viewport;
+            _lastScale = MenuViewport.Scale;
+            if (_positionInitialized)
+            {
+                _windowRect.size = new Vector2(MenuSettings.WindowWidth, MenuSettings.WindowHeight);
+            }
+        }
+
         InitializePosition();
+        ClampToScreen();
         EnsureCurrentTheme();
 
         try
@@ -905,7 +920,7 @@ internal sealed class PeakMenuWindow
             0f,
             Mathf.Max(
                 0f,
-                Screen.width - _windowRect.width
+                MenuViewport.Width - _windowRect.width
             )
         );
 
@@ -914,7 +929,7 @@ internal sealed class PeakMenuWindow
             0f,
             Mathf.Max(
                 0f,
-                Screen.height - _windowRect.height
+                MenuViewport.Height - _windowRect.height
             )
         );
     }
@@ -926,10 +941,10 @@ internal sealed class PeakMenuWindow
             mousePosition - _resizeStartMouse;
 
         float maximumWidth =
-            Screen.width - _windowRect.x;
+            MenuViewport.Width - _windowRect.x;
 
         float maximumHeight =
-            Screen.height - _windowRect.y;
+            MenuViewport.Height - _windowRect.y;
 
         float minimumWidth = Mathf.Min(
             ModConstants.MinimumWindowWidth,
@@ -1033,10 +1048,10 @@ internal sealed class PeakMenuWindow
 
             Mathf.Min(
                 ModConstants.MinimumWindowWidth,
-                Screen.width
+                MenuViewport.Width
             ),
 
-            Screen.width
+            MenuViewport.Width
         );
 
         float height = Mathf.Clamp(
@@ -1044,14 +1059,14 @@ internal sealed class PeakMenuWindow
 
             Mathf.Min(
                 ModConstants.MinimumWindowHeight,
-                Screen.height
+                MenuViewport.Height
             ),
 
-            Screen.height
+            MenuViewport.Height
         );
 
         float x =
-            Screen.width
+            MenuViewport.Width
             - width
             - ModConstants.WindowMargin;
 
@@ -1076,10 +1091,10 @@ internal sealed class PeakMenuWindow
         }
 
         float maximumWidth =
-            Screen.width - _windowRect.x;
+            MenuViewport.Width - _windowRect.x;
 
         float maximumHeight =
-            Screen.height - _windowRect.y;
+            MenuViewport.Height - _windowRect.y;
 
         float minimumWidth = Mathf.Min(
             ModConstants.MinimumWindowWidth,
@@ -1108,9 +1123,9 @@ internal sealed class PeakMenuWindow
 
     private void ClampToScreen()
     {
-        float maximumWidth = Screen.width;
+        float maximumWidth = MenuViewport.Width;
 
-        float maximumHeight = Screen.height;
+        float maximumHeight = MenuViewport.Height;
 
         float minimumWidth = Mathf.Min(
             ModConstants.MinimumWindowWidth,
@@ -1139,7 +1154,7 @@ internal sealed class PeakMenuWindow
             0f,
             Mathf.Max(
                 0f,
-                Screen.width - _windowRect.width
+                MenuViewport.Width - _windowRect.width
             )
         );
 
@@ -1148,7 +1163,7 @@ internal sealed class PeakMenuWindow
             0f,
             Mathf.Max(
                 0f,
-                Screen.height - _windowRect.height
+                MenuViewport.Height - _windowRect.height
             )
         );
     }

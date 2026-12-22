@@ -41,9 +41,9 @@ internal static class TeleportSelector
     {
         if (!IsOpen || !IsHeld) return;
         if (_styles == null || _theme != MenuSettings.Theme) { _styles?.Dispose(); _theme = MenuSettings.Theme; _styles = new MenuStyles(_theme); }
-        float width = Mathf.Min(420f, Screen.width - 24f);
-        float height = Mathf.Min(460f, Screen.height - 24f);
-        var area = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
+        float width = Mathf.Min(420f, MenuViewport.Width - 24f);
+        float height = Mathf.Min(460f, MenuViewport.Height - 24f);
+        var area = new Rect((MenuViewport.Width - width) / 2f, (MenuViewport.Height - height) / 2f, width, height);
         var tint = GUI.backgroundColor;
         GUI.backgroundColor = new Color(tint.r, tint.g, tint.b, 0.72f);
         using (new GUILayout.AreaScope(area, GUIContent.none, _styles.Content))

@@ -117,7 +117,7 @@ internal sealed class AnnouncementOverlay :
         GUI.color = new Color(0f, 0f, 0f, 0.68f);
 
         GUI.DrawTexture(
-            new Rect(0f, 0f, Screen.width, Screen.height),
+            new Rect(0f, 0f, MenuViewport.Width, MenuViewport.Height),
             Texture2D.whiteTexture,
             ScaleMode.StretchToFill
         );
@@ -128,7 +128,7 @@ internal sealed class AnnouncementOverlay :
             MaximumWidth,
             Mathf.Max(
                 320f,
-                Screen.width - ScreenMargin * 2f
+                MenuViewport.Width - ScreenMargin * 2f
             )
         );
 
@@ -136,16 +136,16 @@ internal sealed class AnnouncementOverlay :
             MaximumHeight,
             Mathf.Max(
                 300f,
-                Screen.height - ScreenMargin * 2f
+                MenuViewport.Height - ScreenMargin * 2f
             )
         );
 
-        width = Mathf.Min(width, Screen.width);
-        height = Mathf.Min(height, Screen.height);
+        width = Mathf.Min(width, MenuViewport.Width);
+        height = Mathf.Min(height, MenuViewport.Height);
 
         var windowRect = new Rect(
-            (Screen.width - width) * 0.5f,
-            (Screen.height - height) * 0.5f,
+            (MenuViewport.Width - width) * 0.5f,
+            (MenuViewport.Height - height) * 0.5f,
             width,
             height
         );
