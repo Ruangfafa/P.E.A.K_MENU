@@ -101,8 +101,8 @@ internal sealed class ChangelogOverlay :
             new Rect(
                 0f,
                 0f,
-                Screen.width,
-                Screen.height
+                MenuViewport.Width,
+                MenuViewport.Height
             ),
             Texture2D.whiteTexture,
             ScaleMode.StretchToFill
@@ -114,7 +114,7 @@ internal sealed class ChangelogOverlay :
             MaximumWidth,
             Mathf.Max(
                 320f,
-                Screen.width -
+                MenuViewport.Width -
                 ScreenMargin * 2f
             )
         );
@@ -123,24 +123,24 @@ internal sealed class ChangelogOverlay :
             MaximumHeight,
             Mathf.Max(
                 300f,
-                Screen.height -
+                MenuViewport.Height -
                 ScreenMargin * 2f
             )
         );
 
         width = Mathf.Min(
             width,
-            Screen.width
+            MenuViewport.Width
         );
 
         height = Mathf.Min(
             height,
-            Screen.height
+            MenuViewport.Height
         );
 
         Rect windowRect = new(
-            (Screen.width - width) * 0.5f,
-            (Screen.height - height) * 0.5f,
+            (MenuViewport.Width - width) * 0.5f,
+            (MenuViewport.Height - height) * 0.5f,
             width,
             height
         );

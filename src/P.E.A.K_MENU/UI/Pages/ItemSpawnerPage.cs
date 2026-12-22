@@ -320,7 +320,7 @@ internal sealed class ItemSpawnerPage :
     private static void DrawSearchPartition(string title, ItemSpawnEntry[] items, ref Vector2 position, MenuStyles styles)
     {
         GUILayout.Label($"{title}（{items.Length}）", styles.Label);
-        using (var scroll = new GUILayout.ScrollViewScope(position, GUILayout.Height(Mathf.Clamp(Screen.height * 0.2f, 120f, 240f)), GUILayout.ExpandWidth(true)))
+        using (var scroll = new GUILayout.ScrollViewScope(position, GUILayout.Height(Mathf.Clamp(MenuViewport.Height * 0.2f, 120f, 240f)), GUILayout.ExpandWidth(true)))
         {
             position = scroll.scrollPosition;
             if (items.Length == 0) GUILayout.Label("没有匹配物品。", styles.MutedLabel);
@@ -1037,7 +1037,7 @@ internal sealed class ItemSpawnerPage :
             _draggedItem is not null)
         {
             _dragMouseScreen =
-                GUIUtility.GUIToScreenPoint(
+                MenuViewport.ToLogicalScreenPoint(
                     currentEvent.mousePosition
                 );
         }
@@ -1055,7 +1055,7 @@ internal sealed class ItemSpawnerPage :
                     fromVisible;
                 _dragControlId = controlId;
                 _dragMouseScreen =
-                    GUIUtility.GUIToScreenPoint(
+                    MenuViewport.ToLogicalScreenPoint(
                         currentEvent.mousePosition
                     );
 
@@ -1069,7 +1069,7 @@ internal sealed class ItemSpawnerPage :
                 when GUIUtility.hotControl ==
                      controlId:
                 _dragMouseScreen =
-                    GUIUtility.GUIToScreenPoint(
+                    MenuViewport.ToLogicalScreenPoint(
                         currentEvent.mousePosition
                     );
 
@@ -1080,7 +1080,7 @@ internal sealed class ItemSpawnerPage :
                 when GUIUtility.hotControl ==
                      controlId:
                 _dragMouseScreen =
-                    GUIUtility.GUIToScreenPoint(
+                    MenuViewport.ToLogicalScreenPoint(
                         currentEvent.mousePosition
                     );
 
@@ -1278,7 +1278,7 @@ internal sealed class ItemSpawnerPage :
         Rect rect)
     {
         Vector2 screenPosition =
-            GUIUtility.GUIToScreenPoint(
+            MenuViewport.ToLogicalScreenPoint(
                 rect.position
             );
 

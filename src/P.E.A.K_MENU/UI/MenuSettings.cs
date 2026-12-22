@@ -6,6 +6,9 @@ namespace P.E.A.K_MENU.UI;
 
 internal static class MenuSettings
 {
+    private static ConfigEntry<float>? _uiScale;
+    internal static float UiScale => _uiScale?.Value ?? 0f;
+
     private static ConfigEntry<KeyCode>? _toggleKey;
     private static ConfigEntry<float>? _windowWidth;
     private static ConfigEntry<float>? _windowHeight;
@@ -35,6 +38,13 @@ internal static class MenuSettings
 
     internal static void Initialize(ConfigFile config)
     {
+        _uiScale = config.Bind(
+            "Menu",
+            "UiScale",
+            0f,
+            "界面缩放：0 自动适配显示器和分辨率，1 原始大小，1.5 放大到 150%。实际大小受窗口限制。"
+        );
+
         _toggleKey = config.Bind(
             "Menu",
             "ToggleKey",

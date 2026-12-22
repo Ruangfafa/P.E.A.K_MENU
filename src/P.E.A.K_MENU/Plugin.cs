@@ -1,3 +1,4 @@
+using UnityEngine;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -163,10 +164,22 @@ public partial class Plugin :
     {
         StaminaWatermark.Draw();
         UI.Pages.KickPage.DrawAim();
-        TeleportSelector.Draw();
-        _menuWindow.Draw();
-        _changelogOverlay.Draw();
-        _announcementOverlay.Draw();
+        // Leave world-space markers and other plugins in their original coordinates.
+        MenuViewport.Refresh(MenuSettings.UiScale);
+        float scale = MenuViewport.Scale;
+        Matrix4x4 previous = GUI.matrix;
+        try
+        {
+            GUI.matrix = previous * Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            TeleportSelector.Draw();
+            _menuWindow.Draw();
+            _changelogOverlay.Draw();
+            _announcementOverlay.Draw();
+        }
+        finally
+        {
+            GUI.matrix = previous;
+        }
     }
 
     private void LateUpdate()
