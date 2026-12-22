@@ -86,14 +86,14 @@ internal sealed class HeldSizePage : IMenuPage
     public void Draw(MenuStyles styles)
     {
         GUILayout.Label("调整手中物品的大小；放下或切换物品后恢复原尺寸。", styles.MutedLabel);
-        GUILayout.Space(8);
+        GUILayout.Space(12);
         using (new GUILayout.HorizontalScope())
         {
             GUILayout.Label(_adding ? "添加物品" : "已添加物品", styles.SectionTitle, GUILayout.Height(38));
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(_adding ? "返回" : "添加物品", styles.ActionButton, GUILayout.Width(120), GUILayout.Height(38))) _adding = !_adding;
+            if (GUILayout.Button(_adding ? "返回" : "添加物品", styles.Control, GUILayout.Width(120), GUILayout.Height(38))) _adding = !_adding;
         }
-        GUILayout.Space(8);
+        GUILayout.Space(12);
         Rect search = GUILayoutUtility.GetRect(1, 36, GUILayout.ExpandWidth(true));
         _search = ItemSpawnerPage.DrawItemSearchBar(search, _search, styles);
         GUILayout.Space(10);

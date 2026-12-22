@@ -17,8 +17,8 @@ internal static class ModConstants
     internal const float WindowMargin = 20f;
     internal const float WindowTop = 80f;
 
-    internal const float SidebarWidth = 150f;
-    internal const float CategoryButtonHeight = 42f;
+    internal const float SidebarWidth = 162f;
+    internal const float CategoryButtonHeight = 44f;
 
     internal const float ResizeHandleSize = 24f;
     

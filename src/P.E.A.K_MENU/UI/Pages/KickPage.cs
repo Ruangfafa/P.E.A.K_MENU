@@ -48,26 +48,51 @@ internal sealed class KickPage : IMenuPage
         {
             _enabled.Value = GUILayout.Toggle(
                 _enabled.Value, "启用踹人", styles.Toggle,
-                GUILayout.MinWidth(110f), GUILayout.ExpandWidth(true),
+                GUILayout.Width(128f),
                 GUILayout.Height(38f));
+            GUILayout.FlexibleSpace();
             _rebind.DrawButtons(FeatureShortcutAction.ToggleKick, styles);
         }
 
-        GUILayout.Space(12f);
-        GUILayout.Label($"踹人力度：{_force.Value:0}", styles.Label);
-        int index = 0;
-        for (int i = 1; i < Steps.Length; i++) if (Mathf.Abs(Steps[i] - _force.Value) < Mathf.Abs(Steps[index] - _force.Value)) index = i;
-        int next = Mathf.RoundToInt(GUILayout.HorizontalSlider(index, 0, Steps.Length - 1));
-        if (next != index) { _force.Value = Steps[next]; _forceText = _force.Value.ToString(); }
-        if (_forceText == "") _forceText = _force.Value.ToString();
-        _forceText = GUILayout.TextField(_forceText, styles.TextField);
-        if (float.TryParse(_forceText, out float typed) && !float.IsNaN(typed) && !float.IsInfinity(typed)) _force.Value = Mathf.Clamp(typed, 0, 20000);
-        Drowsy.Value = GUILayout.Toggle(Drowsy.Value, "友谊的一踹", styles.Toggle);
-        GUILayout.Space(12f);
+        GUILayout.Space(16f);
+        DrawForceRow(styles);
+        GUILayout.Space(16f);
 
         DrawShortcutRow("踹人（短按 / 长按）", FeatureShortcutAction.Kick, styles);
-        GUILayout.Label("短按普通踹；长按抬脚准备并随视角选人，松开飞踹。中心范围内无人时松开取消。", styles.MutedLabel);
-        GUILayout.Space(10f);
+        GUILayout.Space(12f);
+        GUILayout.Label("短按普通踹。长按抬脚，移动视角选人，松开飞踹。\n若准星附近无人，松开时取消。", styles.MutedLabel);
+        GUILayout.Space(12f);
+    }
+
+    private void DrawForceRow(MenuStyles styles)
+    {
+        using var row = new GUILayout.HorizontalScope(GUILayout.Height(38f));
+        GUILayout.Label("踹人力度", styles.RowLabel, GUILayout.Width(70f), GUILayout.Height(38f));
+
+        int index = 0;
+        for (int i = 1; i < Steps.Length; i++)
+        {
+            if (Mathf.Abs(Steps[i] - _force.Value) < Mathf.Abs(Steps[index] - _force.Value))
+                index = i;
+        }
+
+        // Let only the rail stretch. Center its 20-unit hit area in the row.
+        Rect rail = GUILayoutUtility.GetRect(100f, 10000f, 38f, 38f, styles.RowLabel);
+        rail.y += 9f;
+        rail.height = 20f;
+        int next = Mathf.RoundToInt(GUI.HorizontalSlider(rail, index, 0, Steps.Length - 1));
+        if (next != index)
+        {
+            _force.Value = Steps[next];
+            _forceText = _force.Value.ToString();
+        }
+
+        if (_forceText == "") _forceText = _force.Value.ToString();
+        _forceText = GUILayout.TextField(_forceText, styles.NumberField, GUILayout.Width(88f), GUILayout.Height(38f));
+        if (float.TryParse(_forceText, out float typed) && !float.IsNaN(typed) && !float.IsInfinity(typed))
+            _force.Value = Mathf.Clamp(typed, 0, 20000);
+
+        Drowsy.Value = GUILayout.Toggle(Drowsy.Value, "友谊的一踹", styles.EndToggle, GUILayout.Width(128f));
     }
 
     private void DrawShortcutRow(
@@ -75,7 +100,7 @@ internal sealed class KickPage : IMenuPage
     {
         using (new GUILayout.HorizontalScope(GUILayout.Height(38f)))
         {
-            GUILayout.Label(label, styles.Label,
+            GUILayout.Label(label, styles.RowLabel,
                 GUILayout.MinWidth(110f), GUILayout.ExpandWidth(true),
                 GUILayout.Height(38f));
             _rebind.DrawButtons(action, styles);

@@ -24,10 +24,11 @@ internal sealed class TeleportPage :
         _shortcut.CaptureEvent();
         using (new GUILayout.HorizontalScope())
         {
-            GUILayout.Label("按住选择玩家", styles.Label, GUILayout.ExpandWidth(true));
+            GUILayout.Label("按住选择玩家", styles.RowLabel, GUILayout.Height(38f), GUILayout.ExpandWidth(true));
             _shortcut.DrawButtons(Input.FeatureShortcutAction.TeleportSelector, styles);
         }
-        GUILayout.Label("按住快捷键选择玩家，左键去、右键来，松开关闭。请绑定键盘键，滚轮和鼠标左右键不支持长按选择。", styles.MutedLabel);
+        GUILayout.Space(8f);
+        GUILayout.Label("按住键盘快捷键选择玩家，左键去、右键来，松开关闭。\n滚轮和鼠标左右键不支持长按选择。", styles.MutedLabel);
         if (!TeleportRuntime.IsInitialized)
         {
             GUILayout.Label(
@@ -41,7 +42,7 @@ internal sealed class TeleportPage :
         GUILayout.Label(Photon.Pun.PhotonNetwork.IsMasterClient ? "当前为房主" : "当前不是房主", styles.NoticeLabel);
         if (Photon.Pun.PhotonNetwork.IsMasterClient)
         {
-            bool value = GUILayout.Toggle(TeleportNetwork.Free, "自由传送（允许房间成员请求房主代执行）", styles.Toggle);
+            bool value = GUILayout.Toggle(TeleportNetwork.Free, "自由传送（允许房间成员请求房主代执行）", styles.Toggle, GUILayout.Width(332f));
             if (value != TeleportNetwork.Free) TeleportNetwork.SetFree(value);
         }
         else GUILayout.Label(
@@ -65,18 +66,18 @@ internal sealed class TeleportPage :
                 styles.MutedLabel
             );
 
-            GUILayout.Space(8f);
+            GUILayout.Space(12f);
 
             GUILayout.Label(
                 "请等待其他玩家加入，页面会自动刷新。",
                 styles.MutedLabel
             );
 
-            GUILayout.Space(10f);
+            GUILayout.Space(12f);
 
             if (GUILayout.Button(
                     "重新扫描房间玩家",
-                    styles.ActionButton,
+                    styles.Primary, GUILayout.Width(164f),
                     GUILayout.Height(38f)))
             {
                 service.RefreshPlayers();
@@ -92,14 +93,14 @@ internal sealed class TeleportPage :
             styles.MutedLabel
         );
 
-        GUILayout.Space(10f);
+        GUILayout.Space(12f);
 
         DrawPlayerList(
             service,
             styles
         );
 
-        GUILayout.Space(8f);
+        GUILayout.Space(12f);
 
         GUILayout.Label(
             service.LastStatus,
@@ -108,11 +109,11 @@ internal sealed class TeleportPage :
                 : styles.MutedLabel
         );
 
-        GUILayout.Space(6f);
+        GUILayout.Space(8f);
 
         if (GUILayout.Button(
                 "刷新房间玩家",
-                styles.ActionButton,
+                styles.Primary, GUILayout.Width(164f),
                 GUILayout.Height(38f)))
         {
             service.RefreshPlayers();

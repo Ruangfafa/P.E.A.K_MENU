@@ -49,14 +49,8 @@ internal sealed class PeakMenuWindow
 
     internal bool IsOpen => _isOpen;
 
-    private MenuStyles Styles
-    {
-        get
-        {
-            EnsureCurrentTheme();
-            return _styles!;
-        }
-    }
+    // Draw initializes one theme for the entire GUI event.
+    private MenuStyles Styles => _styles!;
 
     internal PeakMenuWindow()
     {
@@ -124,7 +118,6 @@ internal sealed class PeakMenuWindow
         _cursorController.Release();
 
         ApplyConfiguredWindowSize();
-        EnsureCurrentTheme();
 
         Plugin.Log.LogInfo(
             "P.E.A.K_MENU opened."
@@ -185,10 +178,12 @@ internal sealed class PeakMenuWindow
         }
 
         InitializePosition();
-        EnsureCurrentTheme();
 
+        var previousSkin = GUI.skin;
         try
         {
+            EnsureCurrentTheme();
+            GUI.skin = Styles.GetControlSkin();
             HandleWindowPointerInput();
 
             _windowRect = GUI.Window(
@@ -210,6 +205,10 @@ internal sealed class PeakMenuWindow
             );
 
             Close();
+        }
+        finally
+        {
+            GUI.skin = previousSkin;
         }
     }
 
@@ -663,8 +662,23 @@ internal sealed class PeakMenuWindow
 
     private void DrawCurrentPage()
     {
+        const float minBodyWidth = 560f;
+        float available = Mathf.Floor(_windowRect.width) - Styles.Window.padding.horizontal
+            - ModConstants.SidebarWidth - Styles.Sidebar.margin.right - Styles.Content.padding.horizontal;
+        var panel = Styles.Content;
+        // Keep the item grid at its existing width and balance the two gutters.
+        // Other pages can use the whole row for labels, sliders and shortcut columns.
+        if (_selectedCategory == MenuCategory.ItemSpawner && available > minBodyWidth)
+        {
+            int extra = (int)(available - minBodyWidth);
+            panel = Styles.ItemPanel;
+            panel.padding.left = Styles.Content.padding.left + extra / 2;
+            panel.padding.right = Styles.Content.padding.right + extra - extra / 2;
+            available = minBodyWidth;
+        }
+
         GUILayout.BeginVertical(
-            Styles.Content,
+            panel,
             GUILayout.ExpandWidth(true),
             GUILayout.ExpandHeight(true)
         );
@@ -697,7 +711,7 @@ internal sealed class PeakMenuWindow
         {
             _pageScroll[_selectedCategory] = viewport.scrollPosition;
             // Keep action/shortcut/reset rows readable at the minimum window size.
-            using (new GUILayout.VerticalScope(GUILayout.MinWidth(560f),
+            using (new GUILayout.VerticalScope(GUILayout.MinWidth(Mathf.Max(minBodyWidth, available)),
                        GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)))
             {
                 page.Draw(Styles);

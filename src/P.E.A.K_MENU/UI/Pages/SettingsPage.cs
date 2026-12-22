@@ -16,33 +16,33 @@ internal sealed class SettingsPage : IMenuPage
             styles.MutedLabel
         );
 
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
 
         DrawThemeSection(styles);
 
-        GUILayout.Space(18f);
+        GUILayout.Space(16f);
 
         DrawShortcutSection(styles);
 
-        GUILayout.Space(18f);
+        GUILayout.Space(16f);
 
         DrawWindowSizeSection(styles);
     }
 
     private void DrawThemeSection(MenuStyles styles)
     {
-        GUILayout.Label("主题色", styles.Label);
-        GUILayout.Space(6f);
+        GUILayout.Label("主题色", styles.Heading);
+        GUILayout.Space(8f);
 
         using (new GUILayout.HorizontalScope(GUILayout.Height(38f)))
         {
             if (GUILayout.Button(
                     GetThemeDisplayName(MenuSettings.Theme) + (_themeDropdownOpen ? " ▴" : " ▾"),
-                    styles.ActionButton, GUILayout.Height(38f), GUILayout.ExpandWidth(true)))
+                    styles.Control, GUILayout.Height(38f), GUILayout.Width(192f)))
             {
                 _themeDropdownOpen = !_themeDropdownOpen;
             }
-            if (GUILayout.Button("恢复默认", styles.ActionButton,
+            if (GUILayout.Button("恢复默认", styles.Reset,
                     GUILayout.Width(100f), GUILayout.Height(38f)))
             {
                 MenuSettings.ResetTheme();
@@ -55,7 +55,7 @@ internal sealed class SettingsPage : IMenuPage
         {
             if (GUILayout.Button(GetThemeDisplayName(theme),
                     MenuSettings.Theme == theme ? styles.ThemeButtonSelected : styles.ThemeButton,
-                    GUILayout.Height(34f), GUILayout.ExpandWidth(true)))
+                    GUILayout.Height(34f), GUILayout.Width(192f)))
             {
                 MenuSettings.SetTheme(theme);
                 _themeDropdownOpen = false;
@@ -66,21 +66,18 @@ internal sealed class SettingsPage : IMenuPage
     private void DrawShortcutSection(MenuStyles styles)
     {
         if (_waitingForKey) CaptureKeyEvent();
-        GUILayout.Label("菜单快捷键", styles.Label);
-        GUILayout.Space(6f);
-
-        string buttonText = _waitingForKey
-            ? "请按下新的快捷键..."
-            : $"当前快捷键：{MenuSettings.ToggleKey}";
+        GUILayout.Label("菜单快捷键", styles.Heading);
+        GUILayout.Space(8f);
 
         using (new GUILayout.HorizontalScope(GUILayout.Height(38f)))
         {
-            if (GUILayout.Button(buttonText, styles.ActionButton,
-                    GUILayout.Height(38f), GUILayout.ExpandWidth(true)))
+            GUILayout.Label("打开 / 关闭菜单", styles.RowLabel, GUILayout.ExpandWidth(true), GUILayout.Height(38f));
+            if (ShortcutRebindControl.DrawBinding(styles, MenuSettings.ToggleKey.ToString(),
+                    _waitingForKey ? "请按下新的快捷键..." : null))
             {
                 BeginRebind();
             }
-            if (GUILayout.Button("恢复默认", styles.ActionButton,
+            if (GUILayout.Button("恢复默认", styles.Reset,
                     GUILayout.Width(100f), GUILayout.Height(38f)))
             {
                 CancelRebind();
@@ -99,10 +96,10 @@ internal sealed class SettingsPage : IMenuPage
     {
         GUILayout.Label(
             "窗口尺寸",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(6f);
+        GUILayout.Space(8f);
 
         GUILayout.Label(
             $"当前大小：{MenuSettings.WindowWidth:0} × " +
@@ -115,12 +112,12 @@ internal sealed class SettingsPage : IMenuPage
             styles.MutedLabel
         );
 
-        GUILayout.Space(6f);
+        GUILayout.Space(8f);
 
         if (GUILayout.Button(
                 "恢复默认窗口大小",
-                styles.ActionButton,
-                GUILayout.Height(36f)))
+                styles.Reset,
+                GUILayout.Width(164f), GUILayout.Height(38f)))
         {
             MenuSettings.ResetWindowSize();
         }

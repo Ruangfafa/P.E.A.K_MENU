@@ -34,14 +34,14 @@ internal sealed class FlightPage :
             styles.MutedLabel
         );
 
-        GUILayout.Space(6f);
+        GUILayout.Space(8f);
 
         GUILayout.Label(
             "退出实际飞行时会恢复此前的无敌与防击退状态。",
             styles.MutedLabel
         );
 
-        GUILayout.Space(12f);
+        GUILayout.Space(16f);
 
         GUILayout.BeginHorizontal();
 
@@ -50,10 +50,11 @@ internal sealed class FlightPage :
                 service.Enabled,
                 "启用飞行总开关",
                 styles.Toggle,
-                GUILayout.Height(40f),
-                GUILayout.ExpandWidth(true)
+                GUILayout.Height(38f),
+                GUILayout.Width(128f)
             );
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             FeatureShortcutAction.ToggleFlightSystem,
             styles
@@ -72,7 +73,6 @@ internal sealed class FlightPage :
         GUI.enabled = service.Enabled;
 
         GUILayout.BeginHorizontal();
-        GUILayout.Space(24f);
 
         bool doubleTapEnabled =
             GUILayout.Toggle(
@@ -80,8 +80,8 @@ internal sealed class FlightPage :
                     .DoubleTapFlightEnabled,
                 "允许双击空格进入或退出实际飞行",
                 styles.Toggle,
-                GUILayout.Height(36f),
-                GUILayout.ExpandWidth(true)
+                GUILayout.Height(38f),
+                GUILayout.Width(248f)
             );
 
         GUILayout.EndHorizontal();
@@ -95,14 +95,14 @@ internal sealed class FlightPage :
 
         GUI.enabled = true;
 
-        GUILayout.Space(12f);
+        GUILayout.Space(16f);
 
         GUILayout.Label(
             "WASD 移动方式",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
         GUILayout.BeginHorizontal();
 
         if (GUILayout.Button(
@@ -110,21 +110,22 @@ internal sealed class FlightPage :
                 service.HorizontalWasdMovement
                     ? styles.ThemeButton
                     : styles.ThemeButtonSelected,
-                GUILayout.Height(36f),
-                GUILayout.ExpandWidth(true)))
+                GUILayout.Height(38f),
+                GUILayout.Width(128f)))
         {
             service.SetHorizontalWasdMovement(
                 false
             );
         }
 
+        GUILayout.Space(10f);
         if (GUILayout.Button(
                 "水平平移",
                 service.HorizontalWasdMovement
                     ? styles.ThemeButtonSelected
                     : styles.ThemeButton,
-                GUILayout.Height(36f),
-                GUILayout.ExpandWidth(true)))
+                GUILayout.Height(38f),
+                GUILayout.Width(128f)))
         {
             service.SetHorizontalWasdMovement(
                 true
@@ -140,14 +141,14 @@ internal sealed class FlightPage :
             styles.MutedLabel
         );
 
-        GUILayout.Space(12f);
+        GUILayout.Space(16f);
 
         GUILayout.Label(
             "飞行速度",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         GUILayout.Label(
             $"当前速度：{service.FlightSpeed:0.##}",
@@ -159,7 +160,7 @@ internal sealed class FlightPage :
             styles.MutedLabel
         );
 
-        GUILayout.Space(6f);
+        GUILayout.Space(8f);
 
         DrawSpeedShortcutRow(
             service,
@@ -173,14 +174,14 @@ internal sealed class FlightPage :
             increase: false
         );
 
-        GUILayout.Space(12f);
+        GUILayout.Space(16f);
 
         GUILayout.Label(
             "实际飞行状态",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         GUILayout.Label(
             ResolveFlightStatus(
@@ -199,9 +200,9 @@ internal sealed class FlightPage :
                 service.ActivelyFlying
                     ? "退出实际飞行"
                     : "进入实际飞行",
-                styles.ActionButton,
+                styles.Control,
                 GUILayout.Height(38f),
-                GUILayout.ExpandWidth(true)))
+                GUILayout.Width(128f)))
         {
             service.ToggleActiveFlight();
         }
@@ -209,6 +210,7 @@ internal sealed class FlightPage :
         GUI.enabled =
             true;
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             FeatureShortcutAction.ToggleActiveFlight,
             styles
@@ -216,7 +218,7 @@ internal sealed class FlightPage :
 
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(12f);
+        GUILayout.Space(16f);
 
         GUILayout.Label(
             "操作：WASD 按所选方式移动，空格上升，Ctrl 下降，Shift 加速。",
@@ -238,7 +240,7 @@ internal sealed class FlightPage :
             styles.MutedLabel
         );
 
-        GUILayout.Space(8f);
+        GUILayout.Space(12f);
 
         GUILayout.Label(
             service.LastStatus,
@@ -265,9 +267,9 @@ internal sealed class FlightPage :
                 increase
                     ? "提高飞行速度"
                     : "降低飞行速度",
-                styles.ActionButton,
+                styles.Control,
                 GUILayout.Height(38f),
-                GUILayout.ExpandWidth(true)))
+                GUILayout.Width(128f)))
         {
             service.AdjustFlightSpeed(
                 increase ? 1f : -1f
@@ -276,6 +278,7 @@ internal sealed class FlightPage :
 
         GUI.enabled = true;
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             increase
                 ? FeatureShortcutAction

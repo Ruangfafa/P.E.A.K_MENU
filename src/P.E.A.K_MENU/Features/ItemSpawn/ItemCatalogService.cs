@@ -504,6 +504,10 @@ internal sealed class ItemCatalogService :
         {
             string key = LocalizedText.GetNameIndex(rawName);
             string chinese = LocalizedText.GetText(key, LocalizedText.Language.SimplifiedChinese);
+            // Egg and EggRaven share a localization key and icon. Only distinguish
+            // the large variant in the menu; keep the prefab ID for spawning/saves.
+            if (item.name == "Egg" && (chinese == "煎蛋" || chinese == "Egg"))
+                return "煎蛋（大）";
             if (!string.IsNullOrWhiteSpace(chinese) && !string.Equals(chinese, key, StringComparison.OrdinalIgnoreCase))
                 return chinese;
             return rawName;
