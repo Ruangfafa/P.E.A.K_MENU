@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace P.E.A.K_MENU.UI;
 
-internal sealed class MenuStyles
+internal sealed partial class MenuStyles
 {
     private static readonly Color AccentText = new Color32(0x07, 0x10, 0x19, 0xFF);
     internal GUIStyle Window { get; }
@@ -199,6 +199,7 @@ internal sealed class MenuStyles
             button.padding = new RectOffset(8, 8, 2, 2);
         }
 
+        InitializeControls();
     }
 
     private GUIStyle CreateWindowStyle()
@@ -965,6 +966,7 @@ internal sealed class MenuStyles
 
     internal void Dispose()
     {
+        DisposeControls();
         DestroyTexture(_windowBackground);
         DestroyTexture(_sidebarBackground);
         DestroyTexture(_contentBackground);
@@ -1348,9 +1350,9 @@ internal sealed class MenuStyles
         {
             return new ThemePalette
             {
-                Window = new Color32(0x09, 0x0C, 0x12, 0xFC),
-                Sidebar = new Color32(0x0D, 0x13, 0x1D, 0xFA),
-                Content = new Color32(0x11, 0x17, 0x22, 0xFA),
+                Window = new Color32(0x09, 0x13, 0x21, 0xFF),
+                Sidebar = new Color32(0x10, 0x1B, 0x2D, 0xFF),
+                Content = new Color32(0x16, 0x23, 0x37, 0xFF),
                 Button = new Color32(0x0B, 0x10, 0x19, 0xFF),
                 ButtonHover = new Color32(0x14, 0x1C, 0x29, 0xFF),
                 ButtonActive = new Color32(0x19, 0x24, 0x35, 0xFF),

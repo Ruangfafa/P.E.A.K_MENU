@@ -10,7 +10,7 @@ internal sealed class StatusPage :
 {
     private Vector2 _pageScroll;
 
-private readonly ShortcutRebindControl
+    private readonly ShortcutRebindControl
         _shortcutRebind = new();
 
     public string Title =>
@@ -36,7 +36,7 @@ private readonly ShortcutRebindControl
             GUILayout.BeginScrollView(
                 _pageScroll,
                 false,
-                true,
+                false,
                 GUILayout.ExpandWidth(true),
                 GUILayout.ExpandHeight(true)
             );
@@ -46,21 +46,21 @@ private readonly ShortcutRebindControl
             styles
         );
 
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
 
         DrawInfiniteStamina(
             service,
             styles
         );
 
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
 
         DrawRevive(
             service,
             styles
         );
 
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
 
         DrawWeight(
             service,
@@ -87,10 +87,10 @@ private readonly ShortcutRebindControl
     {
         GUILayout.Label(
             "角色保护",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         /*
          * 实际飞行期间，
@@ -106,13 +106,14 @@ private readonly ShortcutRebindControl
                 service.Invincible,
                 "启用无敌",
                 styles.Toggle,
-                GUILayout.Height(40f),
-                GUILayout.ExpandWidth(true)
+                GUILayout.Height(38f),
+                GUILayout.Width(128f)
             );
 
         GUI.enabled =
             true;
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             FeatureShortcutAction.ToggleInvincibility,
             styles
@@ -144,13 +145,14 @@ private readonly ShortcutRebindControl
                 service.AntiKnockback,
                 "阻止击退、摔倒与外力",
                 styles.Toggle,
-                GUILayout.Height(40f),
-                GUILayout.ExpandWidth(true)
+                GUILayout.Height(38f),
+                GUILayout.Width(184f)
             );
 
         GUI.enabled =
             true;
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             FeatureShortcutAction.ToggleAntiKnockback,
             styles
@@ -189,10 +191,10 @@ private readonly ShortcutRebindControl
     {
         GUILayout.Label(
             "体力",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         GUILayout.BeginHorizontal();
 
@@ -201,10 +203,11 @@ private readonly ShortcutRebindControl
                 service.InfiniteStamina,
                 "无限体力",
                 styles.Toggle,
-                GUILayout.Height(40f),
-                GUILayout.ExpandWidth(true)
+                GUILayout.Height(38f),
+                GUILayout.Width(128f)
             );
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             FeatureShortcutAction.ToggleInfiniteStamina,
             styles
@@ -227,22 +230,23 @@ private readonly ShortcutRebindControl
     {
         GUILayout.Label(
             "死亡恢复",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         GUILayout.BeginHorizontal();
 
         if (GUILayout.Button(
                 "复活自己",
-                styles.ActionButton,
-                GUILayout.Height(42f),
-                GUILayout.ExpandWidth(true)))
+                styles.Primary,
+                GUILayout.Height(38f),
+                GUILayout.Width(128f)))
         {
             service.ReviveSelf();
         }
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             FeatureShortcutAction.ReviveSelf,
             styles
@@ -250,7 +254,7 @@ private readonly ShortcutRebindControl
 
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         GUILayout.Label(
             "仅在本地角色已经死亡后生效，复活位置优先使用幽灵当前位置。",
@@ -264,10 +268,10 @@ private readonly ShortcutRebindControl
     {
         GUILayout.Label(
             "负重重量",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         GUILayout.BeginHorizontal();
 
@@ -277,9 +281,10 @@ private readonly ShortcutRebindControl
                 "启用负重覆盖",
                 styles.Toggle,
                 GUILayout.Height(38f),
-                GUILayout.ExpandWidth(true)
+                GUILayout.Width(128f)
             );
 
+        GUILayout.FlexibleSpace();
         _shortcutRebind.DrawButtons(
             FeatureShortcutAction.ToggleWeightOverride,
             styles
@@ -295,7 +300,7 @@ private readonly ShortcutRebindControl
             );
         }
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         GUI.enabled =
             service.WeightOverrideEnabled;

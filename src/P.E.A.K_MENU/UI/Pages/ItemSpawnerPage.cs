@@ -11,8 +11,7 @@ internal sealed class ItemSpawnerPage :
     IMenuPage
 {
     private string _spawnSearch = string.Empty;
-    private Vector2 _searchAddedScroll;
-    private Vector2 _searchOtherScroll;
+    private Vector2 _searchScroll;
 
     private const float ItemRowHeight =
         56f;
@@ -241,10 +240,11 @@ internal sealed class ItemSpawnerPage :
         Rect spawnSearchRect = GUILayoutUtility.GetRect(1f, ManagementSearchHeight,
             GUILayout.Height(ManagementSearchHeight), GUILayout.ExpandWidth(true));
         string search = DrawItemSearchBar(spawnSearchRect, _spawnSearch, styles);
+        GUILayout.Space(10f);
         if (search != _spawnSearch)
         {
             _spawnSearch = search;
-            _searchAddedScroll = _searchOtherScroll = Vector2.zero;
+            _searchScroll = Vector2.zero;
         }
         string query = _spawnSearch.Trim();
         if (query.Length > 0)
@@ -252,9 +252,22 @@ internal sealed class ItemSpawnerPage :
             var added = entries.Where(item => MatchesSpawnSearch(item, query)).ToArray();
             var other = ItemSpawnRuntime.Catalog.AllItems.Where(item =>
                 !ItemSpawnRuntime.Catalog.ContainsVisible(item.PrefabName) && MatchesSpawnSearch(item, query)).ToArray();
-            DrawSearchPartition("已添加", added, ref _searchAddedScroll, styles);
-            GUILayout.Space(8f);
-            DrawSearchPartition("未添加", other, ref _searchOtherScroll, styles);
+            // Both groups share the remaining space. A fixed fraction of the screen
+            // can overflow the menu even when a group has no matches.
+            if (added.Length == 0 && other.Length == 0)
+            {
+                GUILayout.Label("没有匹配物品。", styles.MutedLabel);
+            }
+            else
+            {
+                using var results = new GUILayout.ScrollViewScope(_searchScroll,
+                    GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(false));
+                _searchScroll = results.scrollPosition;
+                DrawSearchPartition("已添加", added, styles);
+                if (added.Length > 0 && other.Length > 0)
+                    GUILayout.Space(12f);
+                DrawSearchPartition("未添加", other, styles);
+            }
         }
         else
         {
@@ -283,7 +296,7 @@ internal sealed class ItemSpawnerPage :
 
         if (GUILayout.Button(
                 "物品管理",
-                styles.ActionButton,
+                styles.Primary, GUILayout.Width(128f),
                 GUILayout.Height(38f)))
         {
             _managementOpen = true;
@@ -300,7 +313,7 @@ internal sealed class ItemSpawnerPage :
     {
         const float labelWidth = 40f;
         const float clearWidth = 64f;
-        const float gap = 6f;
+        const float gap = 10f;
         GUI.Label(new Rect(row.x, row.y, labelWidth, row.height), "搜索", styles.Label);
         Rect clearRect = new(row.xMax - clearWidth, row.y, clearWidth, row.height);
         Rect inputRect = new(row.x + labelWidth + gap, row.y,
@@ -317,15 +330,11 @@ internal sealed class ItemSpawnerPage :
         item.DisplayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
         item.PrefabName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
 
-    private static void DrawSearchPartition(string title, ItemSpawnEntry[] items, ref Vector2 position, MenuStyles styles)
+    private static void DrawSearchPartition(string title, ItemSpawnEntry[] items, MenuStyles styles)
     {
-        GUILayout.Label($"{title}（{items.Length}）", styles.Label);
-        using (var scroll = new GUILayout.ScrollViewScope(position, GUILayout.Height(Mathf.Clamp(Screen.height * 0.2f, 120f, 240f)), GUILayout.ExpandWidth(true)))
-        {
-            position = scroll.scrollPosition;
-            if (items.Length == 0) GUILayout.Label("没有匹配物品。", styles.MutedLabel);
-            else DrawSpawnGrid(items, styles);
-        }
+        if (items.Length == 0) return;
+        GUILayout.Label($"{title}（{items.Length}）", styles.Heading);
+        DrawSpawnGrid(items, styles);
     }
 
     private static void DrawSpawnGrid(
@@ -523,7 +532,7 @@ internal sealed class ItemSpawnerPage :
          */
         if (GUILayout.Button(
                 "重新扫描游戏物品",
-                styles.ActionButton,
+                styles.Control, GUILayout.Width(164f),
                 GUILayout.Height(36f)))
         {
             ItemSpawnRuntime
@@ -539,7 +548,7 @@ internal sealed class ItemSpawnerPage :
 
         if (GUILayout.Button(
                 "恢复默认物品和排序",
-                styles.ActionButton,
+                styles.Reset, GUILayout.Width(180f),
                 GUILayout.Height(36f)))
         {
             ItemSpawnRuntime
@@ -555,7 +564,7 @@ internal sealed class ItemSpawnerPage :
 
         if (GUILayout.Button(
                 "返回物品列表",
-                styles.ActionButton,
+                styles.Primary, GUILayout.Width(140f),
                 GUILayout.Height(38f)))
         {
             _managementOpen = false;

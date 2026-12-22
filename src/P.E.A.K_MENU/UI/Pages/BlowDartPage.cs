@@ -31,18 +31,18 @@ internal sealed class BlowDartPage :
         BlowDartService service =
             BlowDartRuntime.Service;
 
-        DartAim.Enabled.Value = GUILayout.Toggle(DartAim.Enabled.Value, "瞄准模式", styles.Toggle);
+        DartAim.Enabled.Value = GUILayout.Toggle(DartAim.Enabled.Value, "瞄准模式", styles.Toggle, GUILayout.Width(128f));
         EnsureInputsInitialized(service);
         _shortcut.CaptureEvent();
 
-        if (GUILayout.Button("将当前效果作用于自己", styles.ActionButton)) service.ApplyToSelf();
+        if (GUILayout.Button("将当前效果作用于自己", styles.Control, GUILayout.Width(194f), GUILayout.Height(38f))) service.ApplyToSelf();
 
         GUILayout.Label(
             "设置只影响你自己发射的吹箭；未安装 Mod 的玩家仍可正常受击。",
             styles.MutedLabel
         );
 
-        GUILayout.Space(6f);
+        GUILayout.Space(8f);
 
         GUILayout.Label(
             "其他玩家发射的吹箭保持游戏原有效果。",
@@ -54,34 +54,35 @@ internal sealed class BlowDartPage :
             styles.MutedLabel
         );
 
-        GUILayout.Space(12f);
+        GUILayout.Space(16f);
 
         using (new GUILayout.HorizontalScope(GUILayout.Height(38f)))
         {
-            if (GUILayout.Button("获取吹箭", styles.ActionButton,
-                    GUILayout.Height(38f), GUILayout.ExpandWidth(true)))
+            if (GUILayout.Button("获取吹箭", styles.Primary,
+                    GUILayout.Height(38f), GUILayout.Width(128f)))
             {
                 service.GiveBlowDart();
             }
+            GUILayout.FlexibleSpace();
             _shortcut.DrawButtons(Input.FeatureShortcutAction.GiveBlowDart, styles);
         }
 
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
 
         GUILayout.Label(
             "吹箭效果",
-            styles.Label
+            styles.Heading
         );
 
-        GUILayout.Space(4f);
+        GUILayout.Space(8f);
 
         if (GUILayout.Button(
                 BlowDartService.GetDisplayName(
                     service.EffectType
                 ) +
                 (_effectDropdownOpen ? " ▴" : " ▾"),
-                styles.ActionButton,
-                GUILayout.Height(38f)))
+                styles.Control,
+                GUILayout.Width(210f), GUILayout.Height(38f)))
         {
             _effectDropdownOpen =
                 !_effectDropdownOpen;
@@ -105,7 +106,7 @@ internal sealed class BlowDartPage :
                             effectType
                         ),
                         style,
-                        GUILayout.Height(32f)))
+                        GUILayout.Width(210f), GUILayout.Height(34f)))
                 {
                     continue;
                 }
@@ -132,7 +133,7 @@ internal sealed class BlowDartPage :
             );
         }
 
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
 
         GUILayout.Label(
             service.LastStatus,
@@ -144,7 +145,7 @@ internal sealed class BlowDartPage :
 
     private void DrawAmountInput(BlowDartService service, MenuStyles styles)
     {
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
         GUILayout.Label($"赋予值：{service.AmountPercent:0.#}%（−200～200，每 2.5 一档）", styles.Label);
         float next = Mathf.Round(GUILayout.HorizontalSlider(service.AmountPercent, -200f, 200f) / 2.5f) * 2.5f;
         if (next != service.AmountPercent) service.SetAmountPercent(next);
@@ -166,11 +167,11 @@ internal sealed class BlowDartPage :
         BlowDartService service,
         MenuStyles styles)
     {
-        GUILayout.Space(14f);
+        GUILayout.Space(16f);
 
         GUILayout.Label(
             "持续时间（秒）",
-            styles.Label
+            styles.Heading
         );
 
         string nextInput = GUILayout.TextField(

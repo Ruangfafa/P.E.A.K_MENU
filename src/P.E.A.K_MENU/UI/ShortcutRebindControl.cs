@@ -12,19 +12,8 @@ internal sealed class ShortcutRebindControl
         FeatureShortcutAction action,
         MenuStyles styles)
     {
-        FeatureInputBinding binding =
-            FeatureInputSettings.GetBinding(action);
-
-        string bindingText =
-            _waitingForAction == action
-                ? "请按按键或滚轮..."
-                : $"{binding.DisplayName}（点击修改）";
-
-        if (GUILayout.Button(
-                bindingText,
-                styles.ActionButton,
-                GUILayout.Width(180f),
-                GUILayout.Height(38f)))
+        FeatureInputBinding binding = FeatureInputSettings.GetBinding(action);
+        if (DrawBinding(styles, binding.DisplayName, _waitingForAction == action ? "请按按键或滚轮..." : null))
         {
             _waitingForAction = action;
             MenuState.IsRebinding = true;
@@ -32,13 +21,24 @@ internal sealed class ShortcutRebindControl
 
         if (GUILayout.Button(
                 "恢复默认",
-                styles.ActionButton,
-                GUILayout.Width(82f),
+                styles.Reset,
+                GUILayout.Width(100f),
                 GUILayout.Height(38f)))
         {
             Cancel();
             FeatureInputSettings.ResetBinding(action);
         }
+    }
+
+    internal static bool DrawBinding(MenuStyles styles, string key, string? prompt)
+    {
+        const float width = 166f;
+        GUILayout.Label("快捷键：", styles.ShortcutLabel, GUILayout.Width(62f), GUILayout.Height(38f));
+        string text = prompt ?? $"{key}（点击修改）";
+        if (prompt == null && styles.Control.CalcSize(new GUIContent(text)).x > width)
+            text = key;
+
+        return GUILayout.Button(text, styles.Control, GUILayout.Width(width), GUILayout.Height(38f));
     }
 
     internal void CaptureEvent()
